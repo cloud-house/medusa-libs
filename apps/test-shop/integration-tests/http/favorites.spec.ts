@@ -198,5 +198,60 @@ medusaIntegrationTestRunner({
         ).toBe(400)
       })
     })
+
+    describe('POST /store/catalog/visible', () => {
+      let container: MedusaContainer
+      let store: TestStore
+
+      const visible = (product_ids: unknown) =>
+        api
+          .post(
+            '/store/catalog/visible',
+            { product_ids },
+            { headers: { 'x-publishable-api-key': store.publishableKey } },
+          )
+          .catch((error: { response: Reply }) => error.response) as Promise<Reply>
+
+      beforeEach(async () => {
+        container = getContainer()
+        store = await createStore(container)
+      })
+
+      it('only products the shop shows in the sales channel of the key, in the given order', async () => {
+        const shown = await createTestProduct(container, store.salesChannelId, { handle: 'shown' })
+        const draft = await createTestProduct(container, store.salesChannelId, {
+          handle: 'hidden-draft',
+          status: 'draft' as ProductStatus,
+        })
+        const {
+          result: [channel],
+        } = await createSalesChannelsWorkflow(container).run({
+          input: { salesChannelsData: [{ name: 'Other channel' }] },
+        })
+        const outside = await createTestProduct(container, channel?.id as string, {
+          handle: 'elsewhere',
+        })
+        const reply = await visible([draft.id, 'prod_missing', outside.id, shown.id])
+        expect(reply.status).toBe(200)
+        expect(reply.data).toEqual({ product_ids: [shown.id] })
+      })
+
+      it('an empty list gives an empty list', async () => {
+        expect((await visible([])).data).toEqual({ product_ids: [] })
+      })
+
+      it('501 ids, an empty id or another field → 400', async () => {
+        expect((await visible(Array.from({ length: 501 }, (_, i) => `prod_${i}`))).status).toBe(400)
+        expect((await visible([''])).status).toBe(400)
+        const extra = await api
+          .post(
+            '/store/catalog/visible',
+            { product_ids: [], sales_channel_id: 'sc_x' },
+            { headers: { 'x-publishable-api-key': store.publishableKey } },
+          )
+          .catch((error: { response: Reply }) => error.response)
+        expect((extra as Reply).status).toBe(400)
+      })
+    })
   },
 })
