@@ -23,7 +23,7 @@ The routes are built from four kit plugins, which the shop registers itself (pee
 ```ts
 plugins: [
   // … accounts, checkout-pl, fakturownia, returns
-  { resolve: '@cloud-house/medusa-account-orders' },
+  '@cloud-house/medusa-account-orders',
 ]
 ```
 
