@@ -1,6 +1,6 @@
 {
   "name": "@cloud-house/medusa-account-orders",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Medusa 2 plugin: the customer account order list and order detail routes (GET /store/account/orders, /store/account/orders/:id) built from the kit's accounts, checkout-pl, fakturownia and returns plugins.",
   "license": "MIT",
   "repository": {
