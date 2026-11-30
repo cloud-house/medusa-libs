@@ -1,5 +1,11 @@
 # @cloud-house/medusa-returns
 
+## 0.2.0
+
+### Minor Changes
+
+- ee32ad6: `resolveReturnOrder(container, orderId)`: the order as returns see it, from the shop's `resolveOrder` option – for other plugins (account order detail).
+
 ## 0.1.4
 
 ### Patch Changes

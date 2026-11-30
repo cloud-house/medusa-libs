@@ -1,5 +1,11 @@
 # @cloud-house/medusa-favorites
 
+## 0.3.0
+
+### Minor Changes
+
+- ee32ad6: `POST /store/catalog/visible`: which of a guest's favourite products the shop still shows in the publishable key's sales channel (moved from the shop backend).
+
 ## 0.2.5
 
 ### Patch Changes
