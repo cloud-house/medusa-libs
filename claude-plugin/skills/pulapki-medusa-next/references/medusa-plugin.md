@@ -248,3 +248,17 @@ Słowa: `action_required`, `Version Packages`, `--admin`, BLOCKED
 - **Objaw:** `gh pr merge` odmawia („use administrator privileges”), choć zatwierdzony przebieg skończył się sukcesem.
 - **Przyczyna:** bot przepiął PR „Version Packages” (nowy commit po scaleniu innego PR) i nowy przebieg znów czeka na zatwierdzenie.
 - **Rozwiązanie:** bierz `headRefOid` PR, zatwierdź przebieg o tym `headSha`, czekaj na `completed success` i sprawdź, że `headRefOid` się nie zmienił.
+
+## Plugin bez opcji w `medusa-config.ts`: sama nazwa, nie `{ resolve }`
+Słowa: `defineConfig`, `plugins`, `TS2769`, `options' is missing`, `resolve`
+
+- **Objaw:** `{ resolve: '@cloud-house/medusa-account-orders' }` w `plugins` – typecheck sklepu: `Property 'options' is missing in type '{ resolve: string; }'`.
+- **Przyczyna:** typ wpisu `plugins` w Medusie 2.21 to `string | { resolve: string; options: Record<string, unknown> }` (źródło: krok 7 kitu, 2026-11-30).
+- **Rozwiązanie:** plugin bez opcji wpisuj samą nazwą (`'@cloud-house/medusa-account-orders'`), także w README i w `apps/test-shop`.
+
+## Trasa testowa w `apps/test-shop` zasłania trasę pluginu
+Słowa: `test-shop`, `src/api`, trasa sklepu, ta sama ścieżka, `ownOrder`
+
+- **Objaw:** nowy plugin dodaje trasę pod ścieżką, którą `apps/test-shop` ma już jako własną trasę testową (`/store/account/orders/:id` do sprawdzania `ownOrder`) – test HTTP pluginu trafia w trasę sklepu testowego.
+- **Przyczyna:** trasy aplikacji i pluginów są w jednym drzewie; trasa aplikacji o tej samej ścieżce wygrywa (źródło: krok 7 kitu, 2026-11-30).
+- **Rozwiązanie:** przed dodaniem trasy do pluginu sprawdź `apps/test-shop/src/api`; własną trasę testową przenieś pod inną ścieżkę (tu `/store/account/test-orders/:id`) razem z wpisem w `middlewares.ts` i testem.
