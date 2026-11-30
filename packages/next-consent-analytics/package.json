@@ -1,6 +1,6 @@
 {
   "name": "@cloud-house/next-consent-analytics",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Cookie consent and analytics for Next.js storefronts of Medusa 2 shops: consent cookie, Google Tag Manager with Consent Mode v2, vendor cookie cleanup on withdrawal, GA4 ecommerce events and a headless React consent provider.",
   "license": "MIT",
   "repository": {
