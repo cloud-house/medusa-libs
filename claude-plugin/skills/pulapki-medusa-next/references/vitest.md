@@ -41,3 +41,10 @@ Słowa: `next/headers`, `next/cache`, `server.deps.inline`, `@cloud-house/next-m
 - **Objaw:** test jednostkowy storefrontu, który importuje `@cloud-house/next-medusa/server`, pada na rozwiązaniu `next/headers` albo `next/cache`; w Next (bundler) działa.
 - **Przyczyna:** `dist/server.js` pakietu (wersje 0.1.0 i 0.1.1) importuje `next/headers` i `next/cache` bez `.js`; Vitest zostawia pakiety z `node_modules` jako zewnętrzne i ładuje je zwykłym Node ESM, który nie dopisuje rozszerzeń (źródło: pierwsze przejście sklepu na pakiet, krok 2 kitu). **Naprawione w `@cloud-house/next-medusa` 0.1.2** (źródło importuje `next/headers.js` i `next/cache.js`; test `dist-resolution` pilnuje tego w CI).
 - **Rozwiązanie:** `next/*.js` jest naprawione od 0.1.2, ale `test.server.deps.inline` nadal jest potrzebne (sprawdzone w sklepie na 0.1.2: bez niego 6 plików testów pada na prawdziwym `server-only`). Pakiet z node_modules ładuje się poza Vite, więc `vi.mock('server-only')` z testu go nie obejmuje. W `vitest.config` projektu jednostkowego `test.server.deps.inline: ['@cloud-house/next-medusa']` (pakiet przechodzi przez transformer Vite), a w testach modułów, które importują wejście `/server`, `vi.mock('server-only')`.
+
+## Test `dist` w środowisku `happy-dom` po cichu pomijany
+Słowa: `happy-dom`, `@vitest-environment`, `import.meta.url`, `describe.skipIf`, `existsSync`, `dist`
+
+- **Objaw:** test zbudowanej paczki z `describe.skipIf(!existsSync(...dist...))` w pliku z `// @vitest-environment happy-dom` jest zawsze „skipped”, choć `dist` istnieje; w środowisku `node` ten sam wzór działa.
+- **Przyczyna:** `happy-dom` podmienia `import.meta.url`, więc `new URL('..', import.meta.url).pathname` nie wskazuje katalogu pakietu i `existsSync` zwraca `false` (źródło: `packages/next-consent-analytics/src/react/dist-context.test.tsx`, krok 6e, 2026-11-30).
+- **Rozwiązanie:** w testach `happy-dom` bierz katalog pakietu z `process.cwd()` (Vitest uruchamiany przez `pnpm --filter` i Turbo startuje w katalogu pakietu). Po dodaniu takiego testu sprawdź w wyniku `--reporter=verbose`, że nie jest oznaczony jako pominięty.
