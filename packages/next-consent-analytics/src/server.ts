@@ -1,5 +1,5 @@
 import 'server-only'
-import { cookies } from 'next/headers'
+import { cookies } from 'next/headers.js'
 import { type ConsentChoice, label } from './config'
 import type { ConsentAnalytics } from './consent-analytics'
 import { parseGtmId } from './gtm'

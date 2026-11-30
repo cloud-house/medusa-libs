@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const jar = vi.hoisted(() => new Map<string, string>())
 const set = vi.hoisted(() => vi.fn())
 
-vi.mock('next/headers', () => ({
+vi.mock('next/headers.js', () => ({
   cookies: async () => ({
     get: (name: string) => (jar.has(name) ? { name, value: jar.get(name) } : undefined),
     set,
