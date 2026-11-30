@@ -75,6 +75,8 @@ ordinary rules (400, nothing left to return); 409 only comes when the wait runs 
 | `logPrefix` | `[Returns]` | prefix of the log lines |
 | `emailCopy` | none | shop-specific sentences in the e-mails, all optional and omitted when not given: `shippingHint` (customer e-mail, after the line about who pays for the return), `packingHint` (customer e-mail, small paragraph), `afterReceiveHint` (shop alert, e.g. `'sklep wystawi wtedy korektę faktury'` when invoices are issued) |
 
+Other plugins read the same order with `resolveReturnOrder(container, orderId)` (exported from the package) – it calls your `resolveOrder`, so an account order view shows return state without a second order reader.
+
 Environment: `STOREFRONT_URL` (links in the e-mails), `EMAIL_REPLY_TO` (reply-to; else the contact's
 `replyTo`, else its e-mail), `MEDUSA_ADMIN_URL` (link in the shop's alert).
 
