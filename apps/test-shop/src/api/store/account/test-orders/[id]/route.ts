@@ -2,7 +2,7 @@ import { accountsOptions, ownOrder } from '@cloud-house/medusa-accounts'
 import type { AuthenticatedMedusaRequest, MedusaResponse } from '@medusajs/framework/http'
 
 /**
- * A shop's own route under `/store/account` (like ChoNaSupa's orders): it uses `ownOrder` from the
+ * A shop's own route under `/store/account` (path apart from the account-orders plugin): it uses `ownOrder` from the
  * plugin and relies on the plugin's `/store/account*` session guard. Test-only.
  */
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {

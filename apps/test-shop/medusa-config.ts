@@ -118,6 +118,8 @@ module.exports = defineConfig({
         accountOrderPath: '/account/orders/:id',
       },
     },
+    // After returns and fakturownia: the account order routes read both.
+    { resolve: '@cloud-house/medusa-account-orders' },
     {
       resolve: '@cloud-house/medusa-newsletter',
       // Defaults everywhere except one text: the HTTP test proves plugin options reach the module.
