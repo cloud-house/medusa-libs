@@ -7,7 +7,9 @@ export {
   type VendorCategory,
   type VendorCookiePatterns,
 } from './config'
+export { type ConsentAnalytics, createConsentAnalytics } from './consent-analytics'
 export { type ConsentCookie, createCookie } from './cookie'
+export { analyticsItem, cartChanges, cartItems, lineItem, viewItemList } from './ecommerce'
 export {
   CONSENT_DEFAULT,
   type ConsentValue,
@@ -21,4 +23,12 @@ export {
   startGtm,
   updateConsent,
 } from './gtm'
+export type {
+  AnalyticsCart,
+  AnalyticsItem,
+  AnalyticsLine,
+  AnalyticsLineGroup,
+  AnalyticsOrder,
+  EcommerceEvent,
+} from './types'
 export { clearVendorCookies, expiryStrings, vendorCookieNames } from './vendor-cookies'

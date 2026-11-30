@@ -108,7 +108,7 @@ export function startGtm(
  * identifier (checked by `resolveConfig`).
  */
 export function gtmBootstrapScript(flag: string, id: string, choice: ConsentChoice): string {
-  if (!parseGtmId(id)) throw new Error(`Invalid GTM container id: ${id}`)
+  if (!parseGtmId(id)) throw new Error(`Nieprawidłowy ID kontenera GTM: ${id}`)
   return [
     'window.dataLayer=window.dataLayer||[];',
     'function gtag(){window.dataLayer.push(arguments)}',
