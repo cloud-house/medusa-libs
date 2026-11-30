@@ -4,7 +4,7 @@ import { authenticate, defineMiddlewares } from '@medusajs/framework/http'
 export default defineMiddlewares({
   routes: [
     {
-      matcher: '/store/account/orders/:id',
+      matcher: '/store/account/test-orders/:id',
       method: 'GET',
       middlewares: [authenticate('customer', ['session', 'bearer'])],
     },

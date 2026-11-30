@@ -33,7 +33,7 @@ Then `medusa db:migrate` (module `favorite`, table `favorite`). Do not also list
 
 ## API
 
-All routes need a signed-in customer (session or bearer token) and a publishable key.
+The account routes need a signed-in customer (session or bearer token); every route needs a publishable key.
 
 | Route | |
 |---|---|
@@ -41,6 +41,7 @@ All routes need a signed-in customer (session or bearer token) and a publishable
 | `POST /store/account/favorites` | `{ product_id }` → `{ product_ids }`; a product already on the list stays where it is |
 | `DELETE /store/account/favorites/:product_id` | `{ product_ids }`; removing a product that is not there changes nothing |
 | `POST /store/account/favorites/merge` | `{ items: [{ product_id, added_at }] }` (up to 500, `added_at` an ISO datetime) → `{ product_ids, trimmed }` |
+| `POST /store/catalog/visible` | no sign-in – `{ product_ids }` (up to 500) of a guest's favourites from the browser → `{ product_ids }` the shop still shows in the key's sales channel |
 
 Merge: one entry per product, the newer date wins, dates from the future become now, newest first;
 the oldest entries above `limit` are dropped (`trimmed: true`), products the shop does not show are

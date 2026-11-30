@@ -3,6 +3,7 @@ import {
   StoreAccountFavorite,
   StoreAccountFavoritesMerge,
 } from './store/account/favorites/validators'
+import { StoreCatalogVisible } from './store/catalog/visible/validators'
 
 /** Routes of a signed-in customer (session or bearer token). */
 const CUSTOMER_AUTH = authenticate('customer', ['session', 'bearer'])
@@ -24,6 +25,11 @@ export default defineMiddlewares({
       matcher: '/store/account/favorites/:product_id',
       method: 'DELETE',
       middlewares: [CUSTOMER_AUTH],
+    },
+    {
+      matcher: '/store/catalog/visible',
+      method: 'POST',
+      middlewares: [validateAndTransformBody(StoreCatalogVisible)],
     },
   ],
 })

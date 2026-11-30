@@ -113,7 +113,7 @@ medusaIntegrationTestRunner({
 
       describe('a shop route under /store/account that uses ownOrder', () => {
         const order = (id: string, authHeaders: Record<string, string>) =>
-          send(api.get(`/store/account/orders/${id}`, { headers: authHeaders }))
+          send(api.get(`/store/account/test-orders/${id}`, { headers: authHeaders }))
 
         it('returns the order of the signed-in customer', async () => {
           const { orderId } = await placeOrder(container, {
