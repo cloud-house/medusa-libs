@@ -35,11 +35,12 @@ export function createConsentServer(consent: ConsentAnalytics) {
   }
 
   /**
-   * Inline GTM script for the first HTML, or `null` without a container, a decision or consent
-   * to any category – no GTM script without consent.
+   * Inline GTM script for the first HTML, or `null` without a valid container id, a decision or
+   * consent to any category – no GTM script without consent, and never an exception.
    */
   function bootstrapScript(gtm: string | null, choice: ConsentChoice | null): string | null {
-    if (!gtm || !choice || !(choice.analytics || choice.marketing)) return null
+    if (!gtm || !parseGtmId(gtm) || !choice) return null
+    if (!(choice.analytics || choice.marketing)) return null
     return consent.gtmBootstrapScript(gtm, choice)
   }
 

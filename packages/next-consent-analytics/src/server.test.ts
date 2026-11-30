@@ -70,6 +70,11 @@ describe('bootstrapScript – no GTM script without consent', () => {
     expect(server.bootstrapScript('GTM-X1', NONE)).toBeNull()
   })
 
+  it('a container id outside the format → null, not an exception (no 500 on every page)', () => {
+    expect(server.bootstrapScript('gtm-typo', ALL)).toBeNull()
+    expect(server.bootstrapScript("GTM-A');alert(1)//", ALL)).toBeNull()
+  })
+
   it('consent to one category → the bootstrap script with the configured flag', () => {
     const script = server.bootstrapScript('GTM-X1', { analytics: false, marketing: true })
     expect(script).toBe(consent.gtmBootstrapScript('GTM-X1', { analytics: false, marketing: true }))

@@ -90,6 +90,20 @@ describe('config', () => {
     expect(config.vendorCookies.analytics).toEqual(/^(_ga|_ga_.+|_gid)$/)
   })
 
+  it('a version that is not a non-negative integer is rejected (the cookie could never be read back)', () => {
+    for (const version of [1.5, -1, Number.NaN]) {
+      expect(() => resolveConfig({ cookieName: 'c', version }), String(version)).toThrow(/version/)
+    }
+    expect(resolveConfig({ cookieName: 'c', version: 0 }).version).toBe(0)
+  })
+
+  it('a cookie name that is not a cookie token is rejected', () => {
+    for (const cookieName of ['', 'a b', 'a;b', 'a=b', 'zgoda,x']) {
+      expect(() => resolveConfig({ cookieName }), cookieName).toThrow(/cookieName/)
+    }
+    expect(resolveConfig({ cookieName: 'shop_consent-1' }).cookieName).toBe('shop_consent-1')
+  })
+
   it('a window flag that is not a plain identifier is rejected', () => {
     expect(() => resolveConfig({ cookieName: 'c', gtmFlag: 'a-b' })).toThrow(/gtmFlag/)
   })

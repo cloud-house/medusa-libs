@@ -56,6 +56,20 @@ describe.skipIf(!built)('built dist', () => {
     }
   })
 
+  it('config-dependent functions are only on the instance, not exported from the index', () => {
+    for (const keys of [probe('./dist/index.js'), probe('./dist/index.cjs', true)]) {
+      for (const name of [
+        'resolveConfig',
+        'createCookie',
+        'startGtm',
+        'gtmBootstrapScript',
+        'clearVendorCookies',
+      ]) {
+        expect(keys.split(','), name).not.toContain(name)
+      }
+    }
+  })
+
   it('the React entry loads in Node ESM and CJS with the expected exports', () => {
     for (const keys of [probe('./dist/react.js'), probe('./dist/react.cjs', true)]) {
       expect(keys).toBe('ConsentProvider,ListViewEvent,TrackEvent,useConsent')

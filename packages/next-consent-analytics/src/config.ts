@@ -54,14 +54,28 @@ export interface ResolvedConsentConfig {
 /** The flag is written into the inline GTM script, so it must be a plain identifier. */
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/
 
+/** RFC 6265 cookie-name token: no spaces, separators or control characters. */
+const COOKIE_TOKEN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/
+
 export function resolveConfig(config: ConsentAnalyticsConfig): ResolvedConsentConfig {
+  if (!COOKIE_TOKEN.test(config.cookieName)) {
+    throw new Error(
+      `cookieName must be a cookie token (no spaces or ;,=), got: ${config.cookieName}`,
+    )
+  }
+  const version = config.version ?? 1
+  // The cookie format stores the version as digits; anything else could never be read back and
+  // every visitor would see the banner on every page.
+  if (!Number.isSafeInteger(version) || version < 0) {
+    throw new Error(`version must be a non-negative integer, got: ${version}`)
+  }
   const gtmFlag = config.gtmFlag ?? '__cloudHouseGtm'
   if (!IDENTIFIER.test(gtmFlag)) {
     throw new Error(`gtmFlag must be a plain JavaScript identifier, got: ${gtmFlag}`)
   }
   return {
     cookieName: config.cookieName,
-    version: config.version ?? 1,
+    version,
     maxAgeSeconds: config.maxAgeSeconds ?? 31_536_000,
     sentOrdersKey: config.sentOrdersKey ?? 'consent_analytics_orders',
     gtmFlag,
