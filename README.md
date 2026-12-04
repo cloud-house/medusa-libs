@@ -230,7 +230,7 @@ hosting need the same token with `read:packages`.
 ## Claude Code plugin
 
 `/plugin marketplace add cloud-house/medusa-libs`, then install `kit-sklepow`: skills `pulapki-medusa-next`
-(collected pitfalls), `plugin-kitu` (how to add a package or plugin to this repo) and `nowy-sklep` (draft).
+(collected pitfalls), `plugin-kitu` (how to add a package or plugin to this repo) and `nowy-sklep` (a new shop from the `shop-starter` template).
 
 ## Development
 
