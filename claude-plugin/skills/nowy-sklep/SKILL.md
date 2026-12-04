@@ -45,7 +45,7 @@ Większe katalogi klient wprowadza w panelu; `sample.ts` trzyma mały zestaw, z 
 
 ## 2. Wymagania i repozytorium
 
-Node 24, pnpm 11 (`corepack enable`), Docker, token GitHub z `read:packages`:
+Node 24, pnpm 11 (`corepack enable`), Docker, token GitHub z `read:packages`. Świeże logowanie `gh` nie ma tego zakresu – właściciel dodaje go raz: `gh auth refresh -h github.com -s read:packages`. Potem:
 
 ```sh
 export NODE_AUTH_TOKEN=$(gh auth token)
@@ -89,7 +89,15 @@ cp apps/backend/.env.example apps/backend/.env
 cp apps/storefront/.env.example apps/storefront/.env
 ```
 
-**Drugi sklep na tym samym komputerze** (zajęte porty sprawdzisz `docker ps` i `lsof -nP -iTCP -sTCP:LISTEN`; trzymaj się poniżej 49152):
+**Każdy sklep ma własny projekt Docker, bucket i porty – także pierwszy na tym komputerze.** `COMPOSE_PROJECT_NAME` i `MINIO_BUCKET` ustaw na nazwę sklepu: z domyślnym `sklep` nowy sklep przejąłby bazę i pliki startera albo innego sklepu. Zajęte nazwy i dane pokażą (także dla zatrzymanych sklepów):
+
+```sh
+docker compose ls -a
+docker volume ls --format '{{.Name}}' | grep _postgres-data
+lsof -nP -iTCP -sTCP:LISTEN
+```
+
+Porty wybierz takie, których nie używa żaden sklep na tym komputerze (także zatrzymany – zajrzyj do ich `.env`), poniżej 49152. Domyślne porty możesz zostawić tylko, gdy nie ma tu innego sklepu ani startera.
 
 | Plik | Zmień |
 | --- | --- |
@@ -112,7 +120,7 @@ pnpm -s --filter backend publishable-key | grep '^MEDUSA_PUBLISHABLE_KEY='
 
 Wartość z ostatniej linii wpisz w `MEDUSA_PUBLISHABLE_KEY` w `apps/storefront/.env`. Po każdej zmianie w `shop-config` zbuduj go ponownie.
 
-Zmieniłeś `sample.ts` po seedzie i sklep nie ma jeszcze prawdziwych danych? `docker compose down -v` **w katalogu tego sklepu** (sprawdź `COMPOSE_PROJECT_NAME` – kasuje jego bazę i pliki), potem od `pnpm infra:up`. Gdy są prawdziwe dane, zmieniaj w panelu.
+Zmieniłeś `sample.ts` po seedzie i sklep nie ma jeszcze prawdziwych danych? `docker compose down -v` **w katalogu tego sklepu**, potem od `pnpm infra:up`. Komenda kasuje bazę i pliki projektu `COMPOSE_PROJECT_NAME`, więc najpierw upewnij się, że ta nazwa należy tylko do tego sklepu (nie `sklep`). Gdy są prawdziwe dane, zmieniaj w panelu.
 
 ## 7. Uruchomienie i testy
 
