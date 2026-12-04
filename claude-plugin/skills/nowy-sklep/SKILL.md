@@ -21,9 +21,9 @@ Zbierz odpowiedzi, zanim zaczniesz. „Gdzie” to plik w repo sklepu; `shop-con
 | --- | --- |
 | Nazwa sklepu i krótki podtytuł (np. branża) | `shop-config/index.ts`: `SHOP.name`, `SHOP.tagline` |
 | Przedrostki: logów (`[Nazwa]`), ciasteczek (małe litery i cyfry), numerów dokumentów (wielkie litery) | `SHOP.logPrefix`, `SHOP.cookiePrefix`, `SHOP.numberPrefix` – po starcie sprzedaży nie zmieniaj przedrostka ciasteczek |
-| Kolory marki (akcent, tekst, tło sekcji, szary), czcionka | `BRAND_COLORS` w `shop-config/index.ts` **i** te same wartości w `apps/storefront/src/styles/tokens.css` |
+| Kolory marki (akcent, akcent po najechaniu – ciemniejszy, tekst, tło sekcji, szary), czcionka | `BRAND_COLORS` w `shop-config/index.ts` **i** te same wartości w `apps/storefront/src/styles/tokens.css` |
 | Logo i zdjęcia | pliki w `apps/backend/static/sample/` (patrz krok 4); logo w nagłówku to nazwa sklepu tekstem |
-| Domena | `SITE_URL` na produkcji |
+| Domena i nadawca maili | `SITE_URL` i `EMAIL_FROM` na produkcji; do tego czasu zapisz je w notatce sklepu |
 | Dane sprzedawcy: firma, NIP, adres | `apps/backend/.env`: `SELLER_*` |
 | E-mail, telefon, godziny kontaktu | `SHOP_EMAIL`, `SHOP_PHONE`, `SHOP_HOURS` |
 | Adres magazynu (skąd wychodzą paczki), godziny odbioru | `WAREHOUSE_*`, `FURGONETKA_PICKUP_*` |
@@ -36,8 +36,9 @@ Zbierz odpowiedzi, zanim zaczniesz. „Gdzie” to plik w repo sklepu; `shop-con
 | Faktury (Fakturownia) i KSeF – co mówi księgowy? | `FAKTUROWNIA_*`; bez odpowiedzi zostaw `FAKTUROWNIA_KSEF=off` |
 | Rynek i waluta | starter jest dla Polski (PLN, VAT 23%, po polsku); inne rynki to praca programistyczna |
 | Kategorie, które w menu; marka; produkty: opcje, ceny wariantów, promocje, stany; kod powitalny | `shop-config/sample.ts` |
-| Strona główna: nagłówek, bloki i ich kolejność, teksty; stopka; 1–2 artykuły | `SAMPLE_HOME`, `SAMPLE_FOOTER`, `SAMPLE_ARTICLES` |
-| Analityka i marketing (GTM/GA4/Meta), newsletter | `NEXT_PUBLIC_GTM_ID`, `NEWSLETTER_*`; bez nich usuń sekcje opcjonalne w tekstach prawnych |
+| Strona główna: nagłówek, bloki i ich kolejność, teksty; stopka (podtytuł, linki „Sklep” – np. bez „Marek”, formularz newslettera); 1–2 artykuły | `SAMPLE_HOME`, `SAMPLE_FOOTER`, `SAMPLE_ARTICLES` |
+| Analityka i marketing (GTM/GA4/Meta) | `NEXT_PUBLIC_GTM_ID`; bez niego usuń sekcje o analityce w tekstach prawnych |
+| Newsletter | bez `NEWSLETTER_*` formularz zapisuje adresy w Medusie – sekcja w tekstach prawnych zostaje. Bez newslettera: usuń blok `newsletter` z `SAMPLE_HOME` i ustaw `SAMPLE_FOOTER.newsletter.enabled: false` (sekcję w tekstach usuń) |
 | Kto prowadzi panel, kto weryfikuje teksty prawne | lista czynności właściciela (krok 10) |
 
 Większe katalogi klient wprowadza w panelu; `sample.ts` trzyma mały zestaw, z którego korzystają seed i testy.
@@ -65,7 +66,7 @@ Utworzenie repo na GitHubie to decyzja właściciela. **Sklep tylko lokalny:** s
 
 ## 3. Ustawienia sklepu
 
-Edytuj `packages/shop-config/src/index.ts` (`SHOP`, `BRAND_COLORS`, `STORE_SETTINGS_DEFAULTS`) i `apps/storefront/src/styles/tokens.css` (te same kolory; test pilnuje zgodności). Zostaw ścieżki `STOREFRONT_PATHS`.
+Edytuj `packages/shop-config/src/index.ts` (`SHOP`, `BRAND_COLORS`, `STORE_SETTINGS_DEFAULTS`) i `apps/storefront/src/styles/tokens.css` (te same pięć kolorów, w tym `accent-hover`; test pilnuje zgodności). Zostaw ścieżki `STOREFRONT_PATHS`. Możesz też zmienić tytuł README sklepu.
 
 ## 4. Dane startowe
 
@@ -96,7 +97,7 @@ cp apps/storefront/.env.example apps/storefront/.env
 | `apps/backend/.env` | `DATABASE_URL`, `REDIS_URL`, `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `S3_FILE_URL`, `S3_BUCKET`, `S3_ENDPOINT`, `STOREFRONT_URL` |
 | `apps/storefront/.env` | `MEDUSA_BACKEND_URL`, `SITE_URL`, `NEXT_PUBLIC_ADMIN_ORIGIN` |
 
-Nie zmieniaj `apps/backend/.env.test`. Uzupełnij dane sprzedawcy, kontakt i magazyn. Dla sklepu lokalnego zostaw sekrety `dev-only-…`; na produkcji muszą być nowe.
+Nie zmieniaj `apps/backend/.env.test`. Uzupełnij dane sprzedawcy, kontakt i magazyn **przed pierwszym seedem** – `SHOP_*`, `SELLER_*` i `RETURN_DAYS` trafiają do ustawień sklepu tylko raz; później zmieniasz je w panelu (**Settings › Sklep**). Dla sklepu lokalnego zostaw sekrety `dev-only-…`; na produkcji muszą być nowe.
 
 ## 6. Instalacja, baza, seed
 
@@ -106,10 +107,10 @@ pnpm infra:up
 pnpm --filter shop-config build
 pnpm --filter backend exec medusa db:migrate
 pnpm --filter backend seed
-pnpm -s --filter backend publishable-key
+pnpm -s --filter backend publishable-key | grep '^MEDUSA_PUBLISHABLE_KEY='
 ```
 
-Wynik ostatniej komendy wpisz w `MEDUSA_PUBLISHABLE_KEY` w `apps/storefront/.env`. Po każdej zmianie w `shop-config` zbuduj go ponownie.
+Wartość z ostatniej linii wpisz w `MEDUSA_PUBLISHABLE_KEY` w `apps/storefront/.env`. Po każdej zmianie w `shop-config` zbuduj go ponownie.
 
 Zmieniłeś `sample.ts` po seedzie i sklep nie ma jeszcze prawdziwych danych? `docker compose down -v` **w katalogu tego sklepu** (sprawdź `COMPOSE_PROJECT_NAME` – kasuje jego bazę i pliki), potem od `pnpm infra:up`. Gdy są prawdziwe dane, zmieniaj w panelu.
 
@@ -119,7 +120,7 @@ Zmieniłeś `sample.ts` po seedzie i sklep nie ma jeszcze prawdziwych danych? `d
 pnpm dev
 ```
 
-Backend z panelem pod `/app` na `BACKEND_PORT` (konto: `ADMIN_EMAIL` / `ADMIN_PASSWORD`), sklep na `STOREFRONT_PORT`.
+Sklep przez pierwsze sekundy może odpowiadać błędem – poczekaj, aż backend odpowie na `/health`. Backend z panelem pod `/app` na `BACKEND_PORT` (konto: `ADMIN_EMAIL` / `ADMIN_PASSWORD`), sklep na `STOREFRONT_PORT`.
 
 ```sh
 pnpm --filter storefront exec playwright install chromium
@@ -138,7 +139,7 @@ Strona główna, kategoria z menu (także w wąskim oknie), produkt z opcjami (c
 
 ## 9. Teksty prawne
 
-Przejdź `docs/prawo.md`: ustawienia w panelu, sekcje opcjonalne, miejsca `[uzupełnij: …]`, pytania do prawnika. Teksty są wzorami – do czasu weryfikacji prawnika zostaje dopisek „Wzór – do uzupełnienia”. Nie usuwaj go sam.
+Przejdź `docs/prawo.md`: ustawienia w panelu, sekcje opcjonalne, miejsca `[uzupełnij: …]`, pytania do prawnika. Teksty są wzorami – do czasu weryfikacji prawnika zostaje dopisek „Wzór – do uzupełnienia”. Nie usuwaj go sam. Zmiany z panelu żyją tylko w bazie tego sklepu: nie ma ich w repo, a po świeżej bazie (także produkcyjnej) trzeba je zrobić ponownie – ostateczne teksty wprowadzaj od razu w panelu produkcyjnym.
 
 ## 10. Przed produkcją – czynności właściciela
 
@@ -156,6 +157,6 @@ git fetch starter
 git merge starter/main
 ```
 
-Konflikty zwykle w `sample.ts` i `shop-config/index.ts`: zachowaj dane sklepu, przyjmij nowe pola startera. Potem `pnpm install` i pełny zestaw testów.
+Konflikty zwykle w `sample.ts`, `shop-config/index.ts` i `tokens.css`: zachowaj dane sklepu, przyjmij nowe pola startera (przeczytaj, co dodał). Potem `pnpm install` i pełny zestaw testów.
 
 Przy dziwnych objawach (testy, cache, pnpm, rejestr pakietów) zajrzyj do skilla `pulapki-medusa-next`.
