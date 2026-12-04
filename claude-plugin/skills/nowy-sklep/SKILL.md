@@ -38,7 +38,7 @@ Zbierz odpowiedzi, zanim zaczniesz. „Gdzie” to plik w repo sklepu; `shop-con
 | Kategorie, które w menu; marka; produkty: opcje, ceny wariantów, promocje, stany; kod powitalny | `shop-config/sample.ts` |
 | Strona główna: nagłówek, bloki i ich kolejność, teksty; stopka (podtytuł, linki „Sklep” – np. bez „Marek”, formularz newslettera); 1–2 artykuły | `SAMPLE_HOME`, `SAMPLE_FOOTER`, `SAMPLE_ARTICLES` |
 | Analityka i marketing (GTM/GA4/Meta) | `NEXT_PUBLIC_GTM_ID`; bez niego usuń sekcje o analityce w tekstach prawnych |
-| Newsletter | bez `NEWSLETTER_*` formularz zapisuje adresy w Medusie – sekcja w tekstach prawnych zostaje. Bez newslettera: usuń blok `newsletter` z `SAMPLE_HOME` i ustaw `SAMPLE_FOOTER.newsletter.enabled: false` (sekcję w tekstach usuń) |
+| Newsletter | bez `NEWSLETTER_*` formularz zapisuje adresy w Medusie – sekcja w tekstach prawnych zostaje. Bez formularzy na stronach: usuń blok `newsletter` z `SAMPLE_HOME` i ustaw `SAMPLE_FOOTER.newsletter.enabled: false`. Kasa nadal ma zgodę na newsletter (wyłączenie to praca programistyczna), więc sekcję w tekstach zostaw |
 | Kto prowadzi panel, kto weryfikuje teksty prawne | lista czynności właściciela (krok 10) |
 
 Większe katalogi klient wprowadza w panelu; `sample.ts` trzyma mały zestaw, z którego korzystają seed i testy.
